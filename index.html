@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fanora</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="claude:search" content="A food ordering mini app preview for Fanora. Pick food and drinks, change quantities and see the total in Uzbek, Russian or English. Looks like a Telegram shop.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff6e6;--card:#fff;--ink:#2a1a12;--red:#c8321e;--on:#fff;--sun:#ffc233;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#24150f;--card:#35221a;--ink:#fff1dc;--red:#ff6a4d;--on:#24150f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#24150f;--card:#35221a;--ink:#fff1dc;--red:#ff6a4d;--on:#24150f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px Nunito,sans-serif}
+main{max-width:460px;margin:auto;padding:16px 16px 110px}
+header,.tabs,.item,.qty,.bar div{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between}
+h1{font:700 30px Unbounded,sans-serif;color:var(--red);margin:0}
+button{font:800 15px Nunito,sans-serif;border:0;border-radius:99px;padding:9px 14px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--sun);color:#2a1a12}
+.tabs{margin:18px 0}.tabs button{flex:1;padding:13px}
+.item{background:var(--card);border-radius:18px;padding:12px;margin-bottom:10px}
+.pic{font-size:40px}.info{flex:1}.info b{display:block;font-weight:800}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:var(--on);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:428px;margin:auto;justify-content:space-between;font-weight:800}
+#note{max-width:428px;margin:8px auto 0}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Fanora</h1><nav id="langs"></nav></header>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+</main>
+<div class="bar"><div><span id="total"></span><button id="order"></button></div><p id="note" aria-live="polite" hidden></p></div>
+<script>
+const menu={food:[["🍔","Burger",25000],["🌭","Hot dog",15000],["🌯","Lavash",28000]],drink:[["🥤","Cola",8000],["🍊","Fanta",8000],["☕","Cappuccino",18000]]};
+const T={uz:{food:"Yeguliklar",drink:"Ichimliklar",sum:"so‘m",total:"Jami",order:"Buyurtma berish",empty:"Avval taom tanlang.",demo:"Bu sinov. Buyurtma hali yuborilmaydi."},
+ru:{food:"Еда",drink:"Напитки",sum:"сум",total:"Итого",order:"Заказать",empty:"Сначала выберите блюдо.",demo:"Это проверка. Заказ пока не отправляется."},
+en:{food:"Food",drink:"Drinks",sum:"so‘m",total:"Total",order:"Place order",empty:"Choose something first.",demo:"This is a preview. Orders are not sent yet."}};
+const q0=new URLSearchParams(location.search).get("lang");
+let lang=T[q0]?q0:"uz",tab="food",cart={},msg="";
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg)tg.ready(),tg.expand();
+const $=id=>document.getElementById(id);
+const btn=(text,fn,on)=>{const b=document.createElement("button");b.textContent=text;b.onclick=fn;if(on!==undefined)b.setAttribute("aria-pressed",on);return b};
+function draw(){
+  const t=T[lang];
+  $("langs").replaceChildren(...Object.keys(T).map(l=>btn(l.toUpperCase(),()=>{lang=l;msg="";draw()},l===lang)));
+  $("tabs").replaceChildren(...["food","drink"].map(c=>btn(t[c],()=>{tab=c;draw()},c===tab)));
+  $("list").replaceChildren(...menu[tab].map(([pic,name,price])=>{
+    const row=document.createElement("div");row.className="item";
+    row.innerHTML=`<span class="pic">${pic}</span><span class="info"><b>${name}</b>${price} ${t.sum}</span><span class="qty"></span>`;
+    const q=row.lastChild,n=cart[name]||0;
+    const set=v=>{cart[name]=v;msg="";draw()};
+    if(n){q.append(btn("−",()=>set(n-1)),n)}
+    q.append(btn("+",()=>set(n+1)));
+    return row}));
+  const sum=[...menu.food,...menu.drink].reduce((s,[,n,p])=>s+p*(cart[n]||0),0);
+  $("total").textContent=`${t.total}: ${sum} ${t.sum}`;
+  $("order").textContent=t.order;
+  $("order").onclick=()=>{
+    const items=Object.fromEntries(Object.entries(cart).filter(([,n])=>n>0));
+    if(sum&&tg&&tg.platform!=="unknown"){tg.sendData(JSON.stringify(items));return}
+    msg=sum?"demo":"empty";draw()};
+  $("note").hidden=!msg;$("note").textContent=msg?t[msg]:"";
+}
+draw();
+</script>
+</body>
+</html>
