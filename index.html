@@ -6,277 +6,38 @@
     <title>Fanora Shop</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: #ffffff;
-            color: #1a1a1a;
-            padding-bottom: 80px;
-        }
-
-        /* Header */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 20px;
-            background: #ffffff;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            width: 44px;
-            height: 44px;
-            background: #e53935;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 800;
-            font-size: 11px;
-            letter-spacing: 0.5px;
-        }
-
-        .lang-switcher {
-            display: flex;
-            gap: 8px;
-        }
-
-        .lang-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 2px solid #e0e0e0;
-            background: #ffffff;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .lang-btn.active {
-            background: #e53935;
-            color: white;
-            border-color: #e53935;
-        }
-
-        /* Category Tabs */
-        .categories {
-            display: flex;
-            gap: 10px;
-            padding: 12px 20px;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-
-        .categories::-webkit-scrollbar {
-            display: none;
-        }
-
-        .category-tab {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 10px 18px;
-            border-radius: 24px;
-            background: #f5f5f5;
-            border: none;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s;
-        }
-
-        .category-tab.active {
-            background: #e53935;
-            color: white;
-        }
-
-        .category-tab .emoji {
-            font-size: 18px;
-        }
-
-        /* Menu Items */
-        .menu-list {
-            padding: 8px 20px;
-        }
-
-        .menu-item {
-            display: flex;
-            align-items: center;
-            padding: 16px;
-            background: #f8f9fa;
-            border-radius: 16px;
-            margin-bottom: 12px;
-            transition: transform 0.1s;
-        }
-
-        .menu-item:active {
-            transform: scale(0.98);
-        }
-
-        .item-emoji {
-            font-size: 36px;
-            margin-right: 14px;
-        }
-
-        .item-info {
-            flex: 1;
-        }
-
-        .item-name {
-            font-weight: 700;
-            font-size: 16px;
-            margin-bottom: 4px;
-        }
-
-        .item-price {
-            color: #666;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .add-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: #e53935;
-            color: white;
-            border: none;
-            font-size: 22px;
-            font-weight: 300;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-
-        .add-btn:active {
-            transform: scale(0.9);
-        }
-
-        /* Stepper (when item is in cart) */
-        .stepper {
-            display: none;
-            align-items: center;
-            gap: 12px;
-            background: #e53935;
-            border-radius: 20px;
-            padding: 4px 8px;
-        }
-
-        .stepper button {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: white;
-            color: #e53935;
-            border: none;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .stepper span {
-            color: white;
-            font-weight: 700;
-            font-size: 15px;
-            min-width: 20px;
-            text-align: center;
-        }
-
-        /* Comment Section */
-        .comment-section {
-            padding: 20px;
-            margin-top: 8px;
-        }
-
-        .comment-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-weight: 700;
-            font-size: 15px;
-            margin-bottom: 10px;
-        }
-
-        .comment-label .emoji {
-            font-size: 18px;
-        }
-
-        .comment-input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            font-size: 14px;
-            font-family: inherit;
-            resize: none;
-            height: 70px;
-            background: #ffffff;
-        }
-
-        .comment-input:focus {
-            outline: none;
-            border-color: #e53935;
-        }
-
-        /* Bottom Cart Bar */
-        .cart-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #e53935;
-            padding: 16px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-            transform: translateY(100%);
-            transition: transform 0.3s ease;
-        }
-
-        .cart-bar.visible {
-            transform: translateY(0);
-        }
-
-        .total-text {
-            color: white;
-            font-weight: 700;
-            font-size: 17px;
-        }
-
-        .checkout-btn {
-            background: white;
-            color: #e53935;
-            border: none;
-            padding: 12px 28px;
-            border-radius: 24px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        .checkout-btn:active {
-            opacity: 0.9;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #ffffff; color: #1a1a1a; padding-bottom: 90px; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; position: sticky; top: 0; background: #fff; z-index: 100; }
+        .logo { width: 44px; height: 44px; background: #e53935; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 11px; }
+        .lang-switcher { display: flex; gap: 8px; }
+        .lang-btn { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #e0e0e0; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .lang-btn.active { background: #e53935; color: #fff; border-color: #e53935; }
+        .categories { display: flex; gap: 10px; padding: 12px 20px; overflow-x: auto; }
+        .categories::-webkit-scrollbar { display: none; }
+        .category-tab { display: flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 24px; background: #f5f5f5; border: none; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+        .category-tab.active { background: #e53935; color: #fff; }
+        .menu-list { padding: 8px 20px; }
+        .menu-item { display: flex; align-items: center; padding: 16px; background: #f8f9fa; border-radius: 16px; margin-bottom: 12px; }
+        .item-emoji { font-size: 36px; margin-right: 14px; }
+        .item-info { flex: 1; }
+        .item-name { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+        .item-price { color: #666; font-size: 14px; }
+        .add-btn { width: 36px; height: 36px; border-radius: 50%; background: #e53935; color: #fff; border: none; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .stepper { display: none; align-items: center; gap: 12px; background: #e53935; border-radius: 20px; padding: 4px 8px; }
+        .stepper button { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #e53935; border: none; font-size: 16px; font-weight: 700; cursor: pointer; }
+        .stepper span { color: #fff; font-weight: 700; font-size: 15px; min-width: 20px; text-align: center; }
+        .comment-section { padding: 20px; }
+        .comment-label { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+        .comment-input { width: 100%; padding: 14px; border: 1px solid #e0e0e0; border-radius: 12px; font-size: 14px; font-family: inherit; resize: none; height: 70px; }
+        .comment-input:focus { outline: none; border-color: #e53935; }
+        .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #e53935; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); transform: translateY(100%); transition: transform 0.3s ease; }
+        .cart-bar.visible { transform: translateY(0); }
+        .total-text { color: #fff; font-weight: 700; font-size: 17px; }
+        .checkout-btn { background: #fff; color: #e53935; border: none; padding: 12px 28px; border-radius: 24px; font-weight: 700; font-size: 15px; cursor: pointer; }
     </style>
 </head>
 <body>
-
-    <!-- Header -->
     <div class="header">
         <div class="logo">FANORA</div>
         <div class="lang-switcher">
@@ -285,236 +46,157 @@
             <button class="lang-btn" data-lang="en">EN</button>
         </div>
     </div>
-
-    <!-- Categories -->
     <div class="categories">
-        <button class="category-tab active" data-category="national">
-            <span class="emoji">🍲</span>
-            <span data-i18n="cat_national">Milliy taomlar</span>
-        </button>
-        <button class="category-tab" data-category="fastfood">
-            <span class="emoji">🍔</span>
-            <span data-i18n="cat_fastfood">Fastfood</span>
-        </button>
-        <button class="category-tab" data-category="drinks">
-            <span class="emoji">🥤</span>
-            <span data-i18n="cat_drinks">Ichimliklar</span>
-        </button>
+        <button class="category-tab active" data-category="national"><span>🍲</span><span data-i18n="cat_national">Milliy taomlar</span></button>
+        <button class="category-tab" data-category="fastfood"><span>🍔</span><span data-i18n="cat_fastfood">Fastfood</span></button>
+        <button class="category-tab" data-category="drinks"><span>🥤</span><span data-i18n="cat_drinks">Ichimliklar</span></button>
     </div>
-
-    <!-- Menu List -->
     <div class="menu-list" id="menu-container"></div>
-
-    <!-- Comment Section -->
     <div class="comment-section">
-        <div class="comment-label">
-            <span class="emoji">✍️</span>
-            <span data-i18n="comment_label">Izoh</span>
-        </div>
-        <textarea class="comment-input" id="comment-input" data-i18n-placeholder="comment_placeholder" placeholder="Masalan: piyozsiz, achchiq bo'lsin"></textarea>
+        <div class="comment-label"><span>✍️</span><span data-i18n="comment_label">Izoh</span></div>
+        <textarea class="comment-input" id="comment-input" placeholder="Masalan: piyozsiz, achchiq bo'lsin"></textarea>
     </div>
-
-    <!-- Bottom Cart Bar -->
     <div class="cart-bar" id="cart-bar">
-        <div class="total-text">
-            <span data-i18n="total">Jami</span>: <span id="total-price">0</span> so'm
-        </div>
-        <button class="checkout-btn" data-i18n="order_btn">Buyurtma berish</button>
+        <div class="total-text"><span data-i18n="total">Jami</span>: <span id="total-price">0</span> so'm</div>
+        <button type="button" class="checkout-btn" onclick="sendOrder()" data-i18n="order_btn">Buyurtma berish</button>
     </div>
-
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-
-        // Get language from URL
-        const urlParams = new URLSearchParams(window.location.search);
-        let currentLang = urlParams.get('lang') || 'uz';
-
-        // Translations
-        const translations = {
-            uz: {
-                cat_national: "Milliy taomlar",
-                cat_fastfood: "Fastfood",
-                cat_drinks: "Ichimliklar",
-                comment_label: "Izoh",
-                comment_placeholder: "Masalan: piyozsiz, achchiq bo'lsin",
-                total: "Jami",
-                order_btn: "Buyurtma berish"
-            },
-            ru: {
-                cat_national: "Национальные блюда",
-                cat_fastfood: "Фастфуд",
-                cat_drinks: "Напитки",
-                comment_label: "Комментарий",
-                comment_placeholder: "Например: без лука, острое",
-                total: "Итого",
-                order_btn: "Заказать"
-            },
-            en: {
-                cat_national: "National dishes",
-                cat_fastfood: "Fast food",
-                cat_drinks: "Drinks",
-                comment_label: "Comment",
-                comment_placeholder: "e.g., no onions, spicy",
-                total: "Total",
-                order_btn: "Order"
-            }
-        };
-
-        // Menu data with categories
-        const menuData = {
-            national: [
-                { id: "osh", name: "Osh", price: 32000, emoji: "🍚" },
-                { id: "manti", name: "Manti", price: 4500, emoji: "🥟" },
-                { id: "lagmon", name: "Lag'mon", price: 28000, emoji: "🍜" }
-            ],
-            fastfood: [
-                { id: "burger", name: "Burger", price: 25000, emoji: "🍔" },
-                { id: "hotdog", name: "Hot dog", price: 15000, emoji: "🌭" },
-                { id: "lavash", name: "Lavash", price: 28000, emoji: "🌯" },
-                { id: "sezar", name: "Sezar", price: 30000, emoji: "🥗" }
-            ],
-            drinks: [
-                { id: "cola", name: "Cola", price: 8000, emoji: "🥤" },
-                { id: "fanta", name: "Fanta", price: 8000, emoji: "🧃" },
-                { id: "cappuccino", name: "Cappuccino", price: 18000, emoji: "☕" }
-            ]
-        };
-
-        let cart = {};
-        let currentCategory = 'national';
-
-        // Apply translations
-        function applyTranslations() {
-            const t = translations[currentLang];
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (t[key]) el.textContent = t[key];
-            });
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-i18n-placeholder');
-                if (t[key]) el.placeholder = t[key];
-            });
-        }
-
-        // Language switcher
-        document.querySelectorAll('.lang-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentLang = btn.dataset.lang;
-                applyTranslations();
-            });
-        });
-
-        // Category tabs
-        document.querySelectorAll('.category-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                currentCategory = tab.dataset.category;
-                renderMenu();
-            });
-        });
-
-        // Render menu
-        function renderMenu() {
-            const container = document.getElementById('menu-container');
-            container.innerHTML = '';
-            
-            const items = menuData[currentCategory] || [];
-            items.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'menu-item';
-                div.innerHTML = `
-                    <div class="item-emoji">${item.emoji}</div>
-                    <div class="item-info">
-                        <div class="item-name">${item.name}</div>
-                        <div class="item-price">${item.price.toLocaleString()} so'm</div>
-                    </div>
-                    <button class="add-btn" id="btn-${item.id}" onclick="addToCart('${item.id}')">+</button>
-                    <div class="stepper" id="step-${item.id}">
-                        <button onclick="changeQty('${item.id}', -1)">-</button>
-                        <span id="qty-${item.id}">1</span>
-                        <button onclick="changeQty('${item.id}', 1)">+</button>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-            
-            // Update stepper visibility for items already in cart
-            for (let id in cart) {
-                const btn = document.getElementById(`btn-${id}`);
-                const step = document.getElementById(`step-${id}`);
-                const qty = document.getElementById(`qty-${id}`);
-                if (btn && step && qty) {
-                    btn.style.display = 'none';
-                    step.style.display = 'flex';
-                    qty.textContent = cart[id].qty;
-                }
-            }
-        }
-
-        function addToCart(id) {
-            const item = findItem(id);
-            if (item) {
-                cart[id] = { qty: 1, price: item.price, name: item.name };
-                document.getElementById(`btn-${id}`).style.display = 'none';
-                document.getElementById(`step-${id}`).style.display = 'flex';
-                updateUI();
-            }
-        }
-
-        function changeQty(id, delta) {
-            if (cart[id]) {
-                cart[id].qty += delta;
-                if (cart[id].qty <= 0) {
-                    delete cart[id];
-                    document.getElementById(`btn-${id}`).style.display = 'flex';
-                    document.getElementById(`step-${id}`).style.display = 'none';
-                } else {
-                    document.getElementById(`qty-${id}`).textContent = cart[id].qty;
-                }
-                updateUI();
-            }
-        }
-
-        function findItem(id) {
-            for (let cat in menuData) {
-                const item = menuData[cat].find(i => i.id === id);
-                if (item) return item;
-            }
-            return null;
-        }
-
-        function updateUI() {
-            let total = 0, count = 0;
-            for (let id in cart) {
-                total += cart[id].qty * cart[id].price;
-                count += cart[id].qty;
-            }
-            document.getElementById('total-price').textContent = total.toLocaleString();
-            document.getElementById('cart-bar').classList.toggle('visible', count > 0);
-        }
-
-        function sendOrder() {
-            const itemsToSend = {};
-            const pricesToSend = {};
-            for (let id in cart) {
-                itemsToSend[cart[id].name] = cart[id].qty;
-                pricesToSend[cart[id].name] = cart[id].price;
-            }
-            const data = {
-                items: itemsToSend,
-                prices: pricesToSend,
-                comment: document.getElementById('comment-input').value.trim()
-            };
-            tg.sendData(JSON.stringify(data));
-        }
-
-        // Initialize
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+const urlParams = new URLSearchParams(window.location.search);
+let currentLang = urlParams.get('lang') || 'uz';
+const translations = {
+    uz: { cat_national:"Milliy taomlar", cat_fastfood:"Fastfood", cat_drinks:"Ichimliklar", comment_label:"Izoh", comment_placeholder:"Masalan: piyozsiz, achchiq bo'lsin", total:"Jami", order_btn:"Buyurtma berish" },
+    ru: { cat_national:"Национальные блюда", cat_fastfood:"Фастфуд", cat_drinks:"Напитки", comment_label:"Комментарий", comment_placeholder:"Например: без лука, острое", total:"Итого", order_btn:"Заказать" },
+    en: { cat_national:"National dishes", cat_fastfood:"Fast food", cat_drinks:"Drinks", comment_label:"Comment", comment_placeholder:"e.g., no onions, spicy", total:"Total", order_btn:"Order" }
+};
+const menuData = {
+    national: [
+        { id:"osh", name:"Osh", price:32000, emoji:"🍚" },
+        { id:"manti", name:"Manti", price:4500, emoji:"🥟" },
+        { id:"lagmon", name:"Lag'mon", price:28000, emoji:"🍜" }
+    ],
+    fastfood: [
+        { id:"burger", name:"Burger", price:25000, emoji:"🍔" },
+        { id:"hotdog", name:"Hot dog", price:15000, emoji:"🌭" },
+        { id:"lavash", name:"Lavash", price:28000, emoji:"🌯" },
+        { id:"sezar", name:"Sezar", price:30000, emoji:"🥗" }
+    ],
+    drinks: [
+        { id:"cola", name:"Cola", price:8000, emoji:"🥤" },
+        { id:"fanta", name:"Fanta", price:8000, emoji:"🧃" },
+        { id:"cappuccino", name:"Cappuccino", price:18000, emoji:"☕" }
+    ]
+};
+let cart = {};
+let currentCategory = 'national';
+function applyTranslations() {
+    const t = translations[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+    });
+    document.getElementById('comment-input').placeholder = t.comment_placeholder;
+}
+document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLang = btn.dataset.lang;
         applyTranslations();
+    });
+});
+document.querySelectorAll('.category-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCategory = tab.dataset.category;
         renderMenu();
-    </script>
+    });
+});
+function renderMenu() {
+    const container = document.getElementById('menu-container');
+    container.innerHTML = '';
+    (menuData[currentCategory] || []).forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'menu-item';
+        div.innerHTML = `
+            <div class="item-emoji">${item.emoji}</div>
+            <div class="item-info">
+                <div class="item-name">${item.name}</div>
+                <div class="item-price">${item.price.toLocaleString()} so'm</div>
+            </div>
+            <button type="button" class="add-btn" id="btn-${item.id}" onclick="addToCart('${item.id}')">+</button>
+            <div class="stepper" id="step-${item.id}">
+                <button type="button" onclick="changeQty('${item.id}', -1)">-</button>
+                <span id="qty-${item.id}">1</span>
+                <button type="button" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>`;
+        container.appendChild(div);
+    });
+    for (let id in cart) {
+        const btn = document.getElementById(`btn-${id}`);
+        const step = document.getElementById(`step-${id}`);
+        const qty = document.getElementById(`qty-${id}`);
+        if (btn && step && qty) {
+            btn.style.display = 'none';
+            step.style.display = 'flex';
+            qty.textContent = cart[id].qty;
+        }
+    }
+}
+function findItem(id) {
+    for (let cat in menuData) {
+        const item = menuData[cat].find(i => i.id === id);
+        if (item) return item;
+    }
+    return null;
+}
+function addToCart(id) {
+    const item = findItem(id);
+    if (item && !cart[id]) {
+        cart[id] = { qty: 1, price: item.price, name: item.name };
+        document.getElementById(`btn-${id}`).style.display = 'none';
+        document.getElementById(`step-${id}`).style.display = 'flex';
+        updateUI();
+    }
+}
+function changeQty(id, delta) {
+    if (cart[id]) {
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) {
+            delete cart[id];
+            document.getElementById(`btn-${id}`).style.display = 'flex';
+            document.getElementById(`step-${id}`).style.display = 'none';
+        } else {
+            document.getElementById(`qty-${id}`).textContent = cart[id].qty;
+        }
+        updateUI();
+    }
+}
+function updateUI() {
+    let total = 0, count = 0;
+    for (let id in cart) { total += cart[id].qty * cart[id].price; count += cart[id].qty; }
+    document.getElementById('total-price').textContent = total.toLocaleString();
+    document.getElementById('cart-bar').classList.toggle('visible', count > 0);
+}
+function sendOrder() {
+    if (Object.keys(cart).length === 0) return;
+    const itemsToSend = {}, pricesToSend = {};
+    for (let id in cart) {
+        itemsToSend[cart[id].name] = cart[id].qty;
+        pricesToSend[cart[id].name] = cart[id].price;
+    }
+    const data = {
+        items: itemsToSend,
+        prices: pricesToSend,
+        comment: document.getElementById('comment-input').value.trim()
+    };
+    tg.sendData(JSON.stringify(data));
+    tg.close();
+}
+applyTranslations();
+renderMenu();
+</script>
 </body>
 </html>
