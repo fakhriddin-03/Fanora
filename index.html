@@ -6,132 +6,231 @@
     <title>Fanora Shop</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        :root {
-            --bg-color: var(--tg-theme-bg-color, #f4f5f7);
-            --text-color: var(--tg-theme-text-color, #1c1c1e);
-            --secondary-bg: var(--tg-theme-secondary-bg-color, #ffffff);
-            --hint-color: var(--tg-theme-hint-color, #8e8e93);
-            --button-color: var(--tg-theme-button-color, #ff5722); /* Food Orange */
-            --button-text: var(--tg-theme-button-text-color, #ffffff);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 16px;
-            padding-bottom: 100px;
+            background-color: #ffffff;
+            color: #1a1a1a;
+            padding-bottom: 80px;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        header h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-
-        .menu-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .item-card {
-            background-color: var(--secondary-bg);
-            border-radius: 16px;
-            padding: 16px;
+        /* Header */
+        .header {
             display: flex;
-            flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            align-items: center;
+            padding: 16px 20px;
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            background: #e53935;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 8px;
+        }
+
+        .lang-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #e0e0e0;
+            background: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            background: #e53935;
+            color: white;
+            border-color: #e53935;
+        }
+
+        /* Category Tabs */
+        .categories {
+            display: flex;
+            gap: 10px;
+            padding: 12px 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 24px;
+            background: #f5f5f5;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .category-tab.active {
+            background: #e53935;
+            color: white;
+        }
+
+        .category-tab .emoji {
+            font-size: 18px;
+        }
+
+        /* Menu Items */
+        .menu-list {
+            padding: 8px 20px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            margin-bottom: 12px;
             transition: transform 0.1s;
         }
-        .item-card:active { transform: scale(0.98); }
+
+        .menu-item:active {
+            transform: scale(0.98);
+        }
+
+        .item-emoji {
+            font-size: 36px;
+            margin-right: 14px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
 
         .item-name {
             font-weight: 700;
-            font-size: 15px;
+            font-size: 16px;
             margin-bottom: 4px;
-            line-height: 1.2;
         }
+
         .item-price {
-            color: var(--hint-color);
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 12px;
-        }
-
-        /* Add Button & Stepper */
-        .action-btn {
-            background-color: var(--button-color);
-            color: var(--button-text);
-            border: none;
-            padding: 8px;
-            border-radius: 10px;
-            font-weight: 700;
+            color: #666;
             font-size: 14px;
-            cursor: pointer;
-            width: 100%;
+            font-weight: 500;
         }
 
+        .add-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e53935;
+            color: white;
+            border: none;
+            font-size: 22px;
+            font-weight: 300;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .add-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Stepper (when item is in cart) */
         .stepper {
             display: none;
             align-items: center;
-            justify-content: space-between;
-            background-color: var(--bg-color);
-            border-radius: 10px;
-            padding: 4px;
+            gap: 12px;
+            background: #e53935;
+            border-radius: 20px;
+            padding: 4px 8px;
         }
+
         .stepper button {
-            background: var(--secondary-bg);
-            border: none;
             width: 28px;
             height: 28px;
-            border-radius: 8px;
-            font-weight: bold;
+            border-radius: 50%;
+            background: white;
+            color: #e53935;
+            border: none;
             font-size: 16px;
-            color: var(--button-color);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-        .stepper span {
             font-weight: 700;
-            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .stepper span {
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            min-width: 20px;
+            text-align: center;
         }
 
         /* Comment Section */
         .comment-section {
-            margin-top: 24px;
-            background-color: var(--secondary-bg);
-            padding: 16px;
-            border-radius: 16px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            padding: 20px;
+            margin-top: 8px;
         }
-        .comment-section label {
+
+        .comment-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             font-weight: 700;
-            font-size: 14px;
-            display: block;
-            margin-bottom: 8px;
+            font-size: 15px;
+            margin-bottom: 10px;
         }
-        .comment-section textarea {
+
+        .comment-label .emoji {
+            font-size: 18px;
+        }
+
+        .comment-input {
             width: 100%;
-            border: none;
-            background: var(--bg-color);
-            padding: 12px;
-            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
             font-size: 14px;
-            resize: none;
-            height: 60px;
-            color: var(--text-color);
             font-family: inherit;
+            resize: none;
+            height: 70px;
+            background: #ffffff;
         }
-        .comment-section textarea:focus { outline: 2px solid var(--button-color); }
+
+        .comment-input:focus {
+            outline: none;
+            border-color: #e53935;
+        }
 
         /* Bottom Cart Bar */
         .cart-bar {
@@ -139,122 +238,231 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background-color: var(--secondary-bg);
-            padding: 16px;
+            background: #e53935;
+            padding: 16px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
-            border-top-left-radius: 20px;
-            border-top-right-radius: 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
             transform: translateY(100%);
             transition: transform 0.3s ease;
         }
-        .cart-bar.visible { transform: translateY(0); }
 
-        .total-info {
-            display: flex;
-            flex-direction: column;
+        .cart-bar.visible {
+            transform: translateY(0);
         }
-        .total-label { font-size: 12px; color: var(--hint-color); }
-        .total-price { font-size: 18px; font-weight: 800; }
+
+        .total-text {
+            color: white;
+            font-weight: 700;
+            font-size: 17px;
+        }
 
         .checkout-btn {
-            background-color: var(--button-color);
-            color: var(--button-text);
+            background: white;
+            color: #e53935;
             border: none;
-            padding: 12px 24px;
-            border-radius: 12px;
+            padding: 12px 28px;
+            border-radius: 24px;
             font-weight: 700;
             font-size: 15px;
+            cursor: pointer;
+        }
+
+        .checkout-btn:active {
+            opacity: 0.9;
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>Fanora Menu 🍔</h1>
-    </header>
-    
-    <div class="menu-grid" id="menu-container"></div>
-
-    <div class="comment-section">
-        <label id="comment-label">Izoh (qo'shimcha xohishlar)</label>
-        <textarea id="comment-input" placeholder="Masalan: sousiz, achchiq..."></textarea>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">FANORA</div>
+        <div class="lang-switcher">
+            <button class="lang-btn active" data-lang="uz">UZ</button>
+            <button class="lang-btn" data-lang="ru">RU</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+        </div>
     </div>
 
-    <div class="cart-bar" id="cart-bar">
-        <div class="total-info">
-            <span class="total-label">Jami summa</span>
-            <span class="total-price"><span id="total-price">0</span> so'm</span>
+    <!-- Categories -->
+    <div class="categories">
+        <button class="category-tab active" data-category="national">
+            <span class="emoji">🍲</span>
+            <span data-i18n="cat_national">Milliy taomlar</span>
+        </button>
+        <button class="category-tab" data-category="fastfood">
+            <span class="emoji">🍔</span>
+            <span data-i18n="cat_fastfood">Fastfood</span>
+        </button>
+        <button class="category-tab" data-category="drinks">
+            <span class="emoji">🥤</span>
+            <span data-i18n="cat_drinks">Ichimliklar</span>
+        </button>
+    </div>
+
+    <!-- Menu List -->
+    <div class="menu-list" id="menu-container"></div>
+
+    <!-- Comment Section -->
+    <div class="comment-section">
+        <div class="comment-label">
+            <span class="emoji">✍️</span>
+            <span data-i18n="comment_label">Izoh</span>
         </div>
-        <button class="checkout-btn" onclick="sendOrder()">Buyurtma berish</button>
+        <textarea class="comment-input" id="comment-input" data-i18n-placeholder="comment_placeholder" placeholder="Masalan: piyozsiz, achchiq bo'lsin"></textarea>
+    </div>
+
+    <!-- Bottom Cart Bar -->
+    <div class="cart-bar" id="cart-bar">
+        <div class="total-text">
+            <span data-i18n="total">Jami</span>: <span id="total-price">0</span> so'm
+        </div>
+        <button class="checkout-btn" data-i18n="order_btn">Buyurtma berish</button>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.expand(); 
+        tg.expand();
 
+        // Get language from URL
         const urlParams = new URLSearchParams(window.location.search);
-        const lang = urlParams.get('lang') || 'uz';
+        let currentLang = urlParams.get('lang') || 'uz';
 
+        // Translations
         const translations = {
-            uz: { label: "Izoh (qo'shimcha xohishlar)", placeholder: "Masalan: sousiz, achchiq...", add: "Qo'shish", order: "Buyurtma berish", total: "Jami summa" },
-            ru: { label: "Комментарий", placeholder: "Например: без соуса...", add: "Добавить", order: "Заказать", total: "Итого" },
-            en: { label: "Comment", placeholder: "e.g., no sauce...", add: "Add", order: "Checkout", total: "Total" }
+            uz: {
+                cat_national: "Milliy taomlar",
+                cat_fastfood: "Fastfood",
+                cat_drinks: "Ichimliklar",
+                comment_label: "Izoh",
+                comment_placeholder: "Masalan: piyozsiz, achchiq bo'lsin",
+                total: "Jami",
+                order_btn: "Buyurtma berish"
+            },
+            ru: {
+                cat_national: "Национальные блюда",
+                cat_fastfood: "Фастфуд",
+                cat_drinks: "Напитки",
+                comment_label: "Комментарий",
+                comment_placeholder: "Например: без лука, острое",
+                total: "Итого",
+                order_btn: "Заказать"
+            },
+            en: {
+                cat_national: "National dishes",
+                cat_fastfood: "Fast food",
+                cat_drinks: "Drinks",
+                comment_label: "Comment",
+                comment_placeholder: "e.g., no onions, spicy",
+                total: "Total",
+                order_btn: "Order"
+            }
         };
-        const t = translations[lang];
-        document.getElementById('comment-label').innerText = t.label;
-        document.getElementById('comment-input').placeholder = t.placeholder;
-        document.querySelector('.checkout-btn').innerText = t.order;
-        document.querySelector('.total-label').innerText = t.total;
 
-        const menuItems = [
-            { id: "Burger", name: "Burger", price: 25000 },
-            { id: "Hot dog", name: "Hot dog", price: 15000 },
-            { id: "Lavash", name: "Lavash", price: 28000 },
-            { id: "Osh", name: "Osh", price: 32000 },
-            { id: "Manti", name: "Manti", price: 4500 },
-            { id: "Lag‘mon", name: "Lag‘mon", price: 28000 },
-            { id: "Cola", name: "Cola", price: 8000 },
-            { id: "Fanta", name: "Fanta", price: 8000 },
-            { id: "Cappuccino", name: "Cappuccino", price: 18000 },
-            { id: "Sezar", name: "Sezar", price: 30000 }
-        ];
+        // Menu data with categories
+        const menuData = {
+            national: [
+                { id: "osh", name: "Osh", price: 32000, emoji: "🍚" },
+                { id: "manti", name: "Manti", price: 4500, emoji: "🥟" },
+                { id: "lagmon", name: "Lag'mon", price: 28000, emoji: "🍜" }
+            ],
+            fastfood: [
+                { id: "burger", name: "Burger", price: 25000, emoji: "🍔" },
+                { id: "hotdog", name: "Hot dog", price: 15000, emoji: "🌭" },
+                { id: "lavash", name: "Lavash", price: 28000, emoji: "🌯" },
+                { id: "sezar", name: "Sezar", price: 30000, emoji: "🥗" }
+            ],
+            drinks: [
+                { id: "cola", name: "Cola", price: 8000, emoji: "🥤" },
+                { id: "fanta", name: "Fanta", price: 8000, emoji: "🧃" },
+                { id: "cappuccino", name: "Cappuccino", price: 18000, emoji: "☕" }
+            ]
+        };
 
         let cart = {};
+        let currentCategory = 'national';
 
+        // Apply translations
+        function applyTranslations() {
+            const t = translations[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (t[key]) el.placeholder = t[key];
+            });
+        }
+
+        // Language switcher
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLang = btn.dataset.lang;
+                applyTranslations();
+            });
+        });
+
+        // Category tabs
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentCategory = tab.dataset.category;
+                renderMenu();
+            });
+        });
+
+        // Render menu
         function renderMenu() {
             const container = document.getElementById('menu-container');
             container.innerHTML = '';
-            menuItems.forEach(item => {
+            
+            const items = menuData[currentCategory] || [];
+            items.forEach(item => {
                 const div = document.createElement('div');
-                div.className = 'item-card';
+                div.className = 'menu-item';
                 div.innerHTML = `
-                    <div>
+                    <div class="item-emoji">${item.emoji}</div>
+                    <div class="item-info">
                         <div class="item-name">${item.name}</div>
                         <div class="item-price">${item.price.toLocaleString()} so'm</div>
                     </div>
-                    <div>
-                        <button class="action-btn" id="btn-${item.id}" onclick="addToCart('${item.id}')">${t.add}</button>
-                        <div class="stepper" id="step-${item.id}">
-                            <button onclick="changeQty('${item.id}', -1)">-</button>
-                            <span id="qty-${item.id}">1</span>
-                            <button onclick="changeQty('${item.id}', 1)">+</button>
-                        </div>
+                    <button class="add-btn" id="btn-${item.id}" onclick="addToCart('${item.id}')">+</button>
+                    <div class="stepper" id="step-${item.id}">
+                        <button onclick="changeQty('${item.id}', -1)">-</button>
+                        <span id="qty-${item.id}">1</span>
+                        <button onclick="changeQty('${item.id}', 1)">+</button>
                     </div>
                 `;
                 container.appendChild(div);
             });
+            
+            // Update stepper visibility for items already in cart
+            for (let id in cart) {
+                const btn = document.getElementById(`btn-${id}`);
+                const step = document.getElementById(`step-${id}`);
+                const qty = document.getElementById(`qty-${id}`);
+                if (btn && step && qty) {
+                    btn.style.display = 'none';
+                    step.style.display = 'flex';
+                    qty.textContent = cart[id].qty;
+                }
+            }
         }
 
         function addToCart(id) {
-            if (!cart[id]) {
-                cart[id] = { qty: 1, price: menuItems.find(i => i.id === id).price };
+            const item = findItem(id);
+            if (item) {
+                cart[id] = { qty: 1, price: item.price, name: item.name };
                 document.getElementById(`btn-${id}`).style.display = 'none';
                 document.getElementById(`step-${id}`).style.display = 'flex';
+                updateUI();
             }
-            updateUI();
         }
 
         function changeQty(id, delta) {
@@ -262,13 +470,21 @@
                 cart[id].qty += delta;
                 if (cart[id].qty <= 0) {
                     delete cart[id];
-                    document.getElementById(`btn-${id}`).style.display = 'block';
+                    document.getElementById(`btn-${id}`).style.display = 'flex';
                     document.getElementById(`step-${id}`).style.display = 'none';
                 } else {
-                    document.getElementById(`qty-${id}`).innerText = cart[id].qty;
+                    document.getElementById(`qty-${id}`).textContent = cart[id].qty;
                 }
+                updateUI();
             }
-            updateUI();
+        }
+
+        function findItem(id) {
+            for (let cat in menuData) {
+                const item = menuData[cat].find(i => i.id === id);
+                if (item) return item;
+            }
+            return null;
         }
 
         function updateUI() {
@@ -277,7 +493,7 @@
                 total += cart[id].qty * cart[id].price;
                 count += cart[id].qty;
             }
-            document.getElementById('total-price').innerText = total.toLocaleString();
+            document.getElementById('total-price').textContent = total.toLocaleString();
             document.getElementById('cart-bar').classList.toggle('visible', count > 0);
         }
 
@@ -285,9 +501,8 @@
             const itemsToSend = {};
             const pricesToSend = {};
             for (let id in cart) {
-                const itemObj = menuItems.find(i => i.id === id);
-                itemsToSend[itemObj.name] = cart[id].qty;
-                pricesToSend[itemObj.name] = cart[id].price;
+                itemsToSend[cart[id].name] = cart[id].qty;
+                pricesToSend[cart[id].name] = cart[id].price;
             }
             const data = {
                 items: itemsToSend,
@@ -297,6 +512,8 @@
             tg.sendData(JSON.stringify(data));
         }
 
+        // Initialize
+        applyTranslations();
         renderMenu();
     </script>
 </body>
