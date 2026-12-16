@@ -2,77 +2,136 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Fanora Shop</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #f4f5f7);
+            --text-color: var(--tg-theme-text-color, #1c1c1e);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+            --hint-color: var(--tg-theme-hint-color, #8e8e93);
+            --button-color: var(--tg-theme-button-color, #ff5722); /* Food Orange */
+            --button-text: var(--tg-theme-button-text-color, #ffffff);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #000000);
+            background-color: var(--bg-color);
+            color: var(--text-color);
             margin: 0;
-            padding: 20px;
-            padding-bottom: 100px; /* Extra space for bottom bar */
+            padding: 16px;
+            padding-bottom: 100px;
         }
-        h2 { text-align: center; margin-top: 0; }
-        
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
         .menu-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
+            gap: 12px;
         }
-        
+
         .item-card {
-            background-color: var(--tg-theme-secondary-bg-color, #f5f5f5);
-            border-radius: 12px;
-            padding: 15px;
-            text-align: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            background-color: var(--secondary-bg);
+            border-radius: 16px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: transform 0.1s;
+        }
+        .item-card:active { transform: scale(0.98); }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+        .item-price {
+            color: var(--hint-color);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 12px;
         }
 
-        .item-name { font-weight: bold; margin-bottom: 5px; font-size: 14px; }
-        .item-price { color: var(--tg-theme-hint-color, #888); font-size: 13px; margin-bottom: 10px; }
-        
-        .add-btn {
-            background-color: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #ffffff);
+        /* Add Button & Stepper */
+        .action-btn {
+            background-color: var(--button-color);
+            color: var(--button-text);
             border: none;
-            padding: 8px 15px;
-            border-radius: 8px;
+            padding: 8px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
             cursor: pointer;
-            font-weight: bold;
             width: 100%;
         }
-        .add-btn:active { opacity: 0.8; }
+
+        .stepper {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-color);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        .stepper button {
+            background: var(--secondary-bg);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--button-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .stepper span {
+            font-weight: 700;
+            font-size: 14px;
+        }
 
         /* Comment Section */
         .comment-section {
-            margin-top: 25px;
-            background-color: var(--tg-theme-secondary-bg-color, #f9f9f9);
-            padding: 15px;
-            border-radius: 12px;
+            margin-top: 24px;
+            background-color: var(--secondary-bg);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
         .comment-section label {
-            font-weight: bold;
+            font-weight: 700;
             font-size: 14px;
             display: block;
             margin-bottom: 8px;
         }
         .comment-section textarea {
             width: 100%;
-            box-sizing: border-box;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--tg-theme-hint-color, #ccc);
-            background: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #000);
+            border: none;
+            background: var(--bg-color);
+            padding: 12px;
+            border-radius: 10px;
             font-size: 14px;
-            resize: vertical;
-            min-height: 60px;
+            resize: none;
+            height: 60px;
+            color: var(--text-color);
             font-family: inherit;
         }
+        .comment-section textarea:focus { outline: 2px solid var(--button-color); }
 
         /* Bottom Cart Bar */
         .cart-bar {
@@ -80,45 +139,56 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background-color: var(--tg-theme-secondary-bg-color, #ffffff);
-            padding: 15px;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            background-color: var(--secondary-bg);
+            padding: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-top-left-radius: 15px;
-            border-top-right-radius: 15px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
         }
-        
-        .total-text { font-weight: bold; font-size: 16px; }
-        
-        .order-btn {
-            background-color: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #ffffff);
+        .cart-bar.visible { transform: translateY(0); }
+
+        .total-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .total-label { font-size: 12px; color: var(--hint-color); }
+        .total-price { font-size: 18px; font-weight: 800; }
+
+        .checkout-btn {
+            background-color: var(--button-color);
+            color: var(--button-text);
             border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
         }
     </style>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
-    <h2 id="shop-title">Menyu</h2>
+    <header>
+        <h1>Fanora Menu 🍔</h1>
+    </header>
     
     <div class="menu-grid" id="menu-container"></div>
 
-    <!-- NEW: Comment Section -->
     <div class="comment-section">
-        <label for="comment-input" id="comment-label">Izoh (qo'shimcha xohishlar)</label>
-        <textarea id="comment-input" placeholder="Masalan: sousiz, achchiq qiling..."></textarea>
+        <label id="comment-label">Izoh (qo'shimcha xohishlar)</label>
+        <textarea id="comment-input" placeholder="Masalan: sousiz, achchiq..."></textarea>
     </div>
 
-    <div class="cart-bar" id="cart-bar" style="display:none;">
-        <div class="total-text">Jami: <span id="total-price">0</span> so'm</div>
-        <button class="order-btn" onclick="sendOrder()">Buyurtma berish</button>
+    <div class="cart-bar" id="cart-bar">
+        <div class="total-info">
+            <span class="total-label">Jami summa</span>
+            <span class="total-price"><span id="total-price">0</span> so'm</span>
+        </div>
+        <button class="checkout-btn" onclick="sendOrder()">Buyurtma berish</button>
     </div>
 
     <script>
@@ -128,16 +198,16 @@
         const urlParams = new URLSearchParams(window.location.search);
         const lang = urlParams.get('lang') || 'uz';
 
-        // Translations for the comment box
         const translations = {
-            uz: { label: "Izoh (qo'shimcha xohishlar)", placeholder: "Masalan: sousiz, sous bilan, achchiq qiling..." },
-            ru: { label: "Комментарий (доп. пожелания)", placeholder: "Например: без соуса, с соусом, острое..." },
-            en: { label: "Comment (special requests)", placeholder: "e.g., no sauce, with sauce, extra spicy..." }
+            uz: { label: "Izoh (qo'shimcha xohishlar)", placeholder: "Masalan: sousiz, achchiq...", add: "Qo'shish", order: "Buyurtma berish", total: "Jami summa" },
+            ru: { label: "Комментарий", placeholder: "Например: без соуса...", add: "Добавить", order: "Заказать", total: "Итого" },
+            en: { label: "Comment", placeholder: "e.g., no sauce...", add: "Add", order: "Checkout", total: "Total" }
         };
-        
-        // Apply translations
-        document.getElementById('comment-label').innerText = translations[lang].label;
-        document.getElementById('comment-input').placeholder = translations[lang].placeholder;
+        const t = translations[lang];
+        document.getElementById('comment-label').innerText = t.label;
+        document.getElementById('comment-input').placeholder = t.placeholder;
+        document.querySelector('.checkout-btn').innerText = t.order;
+        document.querySelector('.total-label').innerText = t.total;
 
         const menuItems = [
             { id: "Burger", name: "Burger", price: 25000 },
@@ -163,50 +233,67 @@
                 div.innerHTML = `
                     <div>
                         <div class="item-name">${item.name}</div>
-                        <div class="item-price">${item.price} so'm</div>
+                        <div class="item-price">${item.price.toLocaleString()} so'm</div>
                     </div>
-                    <button class="add-btn" onclick="addToCart('${item.id}', ${item.price})">Qo'shish +</button>
+                    <div>
+                        <button class="action-btn" id="btn-${item.id}" onclick="addToCart('${item.id}')">${t.add}</button>
+                        <div class="stepper" id="step-${item.id}">
+                            <button onclick="changeQty('${item.id}', -1)">-</button>
+                            <span id="qty-${item.id}">1</span>
+                            <button onclick="changeQty('${item.id}', 1)">+</button>
+                        </div>
+                    </div>
                 `;
                 container.appendChild(div);
             });
         }
 
-        function addToCart(id, price) {
-            if (cart[id]) cart[id].qty += 1;
-            else cart[id] = { qty: 1, price: price };
-            updateCartBar();
+        function addToCart(id) {
+            if (!cart[id]) {
+                cart[id] = { qty: 1, price: menuItems.find(i => i.id === id).price };
+                document.getElementById(`btn-${id}`).style.display = 'none';
+                document.getElementById(`step-${id}`).style.display = 'flex';
+            }
+            updateUI();
         }
 
-        function updateCartBar() {
+        function changeQty(id, delta) {
+            if (cart[id]) {
+                cart[id].qty += delta;
+                if (cart[id].qty <= 0) {
+                    delete cart[id];
+                    document.getElementById(`btn-${id}`).style.display = 'block';
+                    document.getElementById(`step-${id}`).style.display = 'none';
+                } else {
+                    document.getElementById(`qty-${id}`).innerText = cart[id].qty;
+                }
+            }
+            updateUI();
+        }
+
+        function updateUI() {
             let total = 0, count = 0;
             for (let id in cart) {
                 total += cart[id].qty * cart[id].price;
                 count += cart[id].qty;
             }
             document.getElementById('total-price').innerText = total.toLocaleString();
-            document.getElementById('cart-bar').style.display = count > 0 ? 'flex' : 'none';
+            document.getElementById('cart-bar').classList.toggle('visible', count > 0);
         }
 
         function sendOrder() {
             const itemsToSend = {};
             const pricesToSend = {};
-            
             for (let id in cart) {
                 const itemObj = menuItems.find(i => i.id === id);
-                const name = itemObj ? itemObj.name : id;
-                itemsToSend[name] = cart[id].qty;
-                pricesToSend[name] = cart[id].price;
+                itemsToSend[itemObj.name] = cart[id].qty;
+                pricesToSend[itemObj.name] = cart[id].price;
             }
-
-            // Get the comment from the text area
-            const comment = document.getElementById('comment-input').value.trim();
-
             const data = {
                 items: itemsToSend,
                 prices: pricesToSend,
-                comment: comment // Send the comment to the bot
+                comment: document.getElementById('comment-input').value.trim()
             };
-
             tg.sendData(JSON.stringify(data));
         }
 
