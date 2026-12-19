@@ -72,6 +72,22 @@ def norm(items):
         out[k] = q
     return out
 
+def extract(raw):
+    if isinstance(raw, dict) and "items" in raw:
+        raw = raw["items"]
+    if isinstance(raw, list):
+        out = {}
+        for it in raw:
+            if isinstance(it, dict):
+                name = it.get("name") or it.get("title") or it.get("id")
+                qty = it.get("qty") or it.get("count") or it.get("n") or it.get("q") or 1
+                if name:
+                    out[name] = out.get(name, 0) + int(qty)
+        return out
+    if isinstance(raw, dict):
+        return norm(raw)
+    return {}
+
 T = {
     "uz": {
         "hello": "Xush kelibsiz! 👋", "enter": "🛍 Menuga kirish",
@@ -243,8 +259,17 @@ def loc(m):
 @bot.message_handler(content_types=["web_app_data"])
 def shop(m):
     cid = m.chat.id
-    raw = json.loads(m.web_app_data.data)
-    items = norm(raw)
+    try:
+        raw = json.loads(m.web_app_data.data)
+    except Exception as e:
+        print("JSON err:", e)
+        bot.send_message(cid, "⚠️ Xato: " + str(e))
+        return
+    items = extract(raw)
+    if not items:
+        bot.send_message(cid, "⚠️ Savat bo'sh! Mini App'dan qayta buyurtma bering.")
+        return
+    print("ITEMS:", items)
     S[cid] = {"step": "order_location", "items": items}
     tt = t(cid)
     kb = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
