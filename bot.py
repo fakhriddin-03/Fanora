@@ -59,6 +59,19 @@ prices = {}
 for c in menu.values():
     prices.update(c)
 
+def norm(items):
+    out = {}
+    for k, v in items.items():
+        if isinstance(v, dict):
+            q = v.get("count") or v.get("qty") or v.get("n") or v.get("q") or v.get("son") or 1
+        else:
+            try:
+                q = int(v)
+            except (ValueError, TypeError):
+                q = 1
+        out[k] = q
+    return out
+
 T = {
     "uz": {
         "hello": "Xush kelibsiz! 👋", "enter": "🛍 Menuga kirish",
@@ -125,7 +138,7 @@ def main_menu(cid):
 
 def ask_lang(cid):
     kb = types.InlineKeyboardMarkup()
-    kb.add(btn("🇺 O'zbekcha", "lang:uz"))
+    kb.add(btn("🇺🇿 O'zbekcha", "lang:uz"))
     kb.add(btn("🇷🇺 Русский", "lang:ru"))
     kb.add(btn("🇬🇧 English", "lang:en"))
     bot.send_message(cid, "Tilni tanlang / Выберите язык / Choose language", reply_markup=kb)
@@ -230,7 +243,8 @@ def loc(m):
 @bot.message_handler(content_types=["web_app_data"])
 def shop(m):
     cid = m.chat.id
-    items = json.loads(m.web_app_data.data)
+    raw = json.loads(m.web_app_data.data)
+    items = norm(raw)
     S[cid] = {"step": "order_location", "items": items}
     tt = t(cid)
     kb = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
@@ -283,24 +297,32 @@ def text(m):
     tt = t(cid)
     st = S.get(cid, {}).get("step")
     tx = m.text.strip()
-    if st == "phone2":
-        dig = "".join(ch for ch in tx if ch.isdigit())
-        if len(dig) >= 7:
-            db("UPDATE users SET phone=? WHERE id=?", (tx, cid))
-            S.pop(cid, None)
-            bot.send_message(cid, tt["saved"])
-            main_menu(cid)
+    try:
+        if st == "phone2":
+            dig = "".join(ch for ch in tx if ch.isdigit())
+            if len(dig) >= 7:
+                db("UPDATE users SET phone=? WHERE id=?", (tx, cid))
+                S.pop(cid, None)
+                bot.send_message(cid, tt["saved"])
+                main_menu(cid)
+            else:
+                bot.send_message(cid, tt["ask2"].format(p=tx))
+        elif st == "order_comment":
+            S[cid]["comment"] = tx
+            show_summary(cid)
+        elif tx == tt["ch_lang"]:
+            ask_lang(cid)
+        elif tx == tt["ch_phone"]:
+            ask_phone1(cid)
         else:
-            bot.send_message(cid, tt["ask2"].format(p=tx))
-    elif st == "order_comment":
-        S[cid]["comment"] = tx
-        show_summary(cid)
-    elif tx == tt["ch_lang"]:
-        ask_lang(cid)
-    elif tx == tt["ch_phone"]:
-        ask_phone1(cid)
-    else:
-        main_menu(cid)
+            main_menu(cid)
+    except Exception as e:
+        import traceback
+        print("TEXT_ERR:", traceback.format_exc())
+        try:
+            bot.send_message(cid, "⚠️ XATO: " + str(e))
+        except Exception:
+            pass
 
 def run_bot():
     print("🤖 Bot running...")
